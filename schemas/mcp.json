@@ -1,0 +1,1 @@
+{"$id":"https://open-protocol-gateway.local/schemas/mcp.json","$schema":"https://json-schema.org/draft/2020-12/schema","additionalProperties":true,"properties":{"id":{"type":["string","integer"]},"jsonrpc":{"const":"2.0"},"method":{"type":"string"},"params":{"type":"object"}},"required":["jsonrpc","method"],"title":"MCP JSON-RPC 2.0 message","type":"object"}

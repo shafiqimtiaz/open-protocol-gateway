@@ -1,0 +1,12 @@
+# Open Protocol Gateway — Cursor rules
+# Canonical site: https://open-protocols.shafq.dev — MCP: https://open-protocols.shafq.dev/mcp
+# Step 1: search. Step 2: get contract. Step 3: validate. That is the whole rule.
+# Before designing or generating ANY code:
+# 1. Call search_protocols (MCP /mcp) or GET /api/protocols?intent=<intent> to find the approved open protocol.
+# 2. Call get_protocol_contract (or GET /api/protocols/{id}) and follow its must_rules; avoid its must_not_rules.
+# 3. Use the canonical TypeScript snippet from the contract. Do NOT invent a custom implementation when a listed standard exists.
+# 4. Run validate_compliance (or the protocol's validator_cli) before marking a task complete. Fix failures and re-validate.
+# Prohibited: custom JSON error envelopes (use RFC 9457), hand-rolled auth (use OAuth 2.1 + OIDC),
+# undocumented events (use AsyncAPI 3.0 + CloudEvents 1.0), ad-hoc validation (use JSON Schema 2020-12),
+# custom RPC formats (use gRPC/proto3), custom trace headers (use OpenTelemetry).
+# Gateway: https://open-protocols.shafq.dev/llms.txt for the intent routing table; MCP server at https://open-protocols.shafq.dev/mcp.
