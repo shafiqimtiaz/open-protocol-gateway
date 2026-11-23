@@ -5,7 +5,7 @@ import { buildLlmsTxt, loadProtocols, contractFor } from "../src/protocol.js";
 import { createMcpServer, validateCompliance } from "../src/mcp-tools.js";
 import app from "../src/index.js";
 
-const IDS = [
+const SEED_IDS = [
   "asyncapi-3.0-cloudevents-1.0",
   "grpc-proto3",
   "json-schema-2020-12",
@@ -15,6 +15,7 @@ const IDS = [
   "opentelemetry",
   "rfc9457",
 ];
+const IDS = SEED_IDS;
 
 async function callTool(client: Client, name: string, args: Record<string, unknown>) {
   const res = await client.callTool({ name, arguments: args });
@@ -23,37 +24,46 @@ async function callTool(client: Client, name: string, args: Record<string, unkno
 }
 
 describe("protocol files", () => {
-  it("loads and Zod-validates all 8 protocols", () => {
+  it("loads and Zod-validates the full catalog (86+ standards)", () => {
     const all = loadProtocols();
-    expect(all.map((p) => p.id).sort()).toEqual(IDS);
+    expect(all.length).toBeGreaterThanOrEqual(80);
+    for (const id of SEED_IDS) expect(all.map((p) => p.id)).toContain(id);
+    for (const id of ["json", "html", "http", "css", "graphql", "sql", "mqtt"]) {
+      expect(all.map((p) => p.id)).toContain(id);
+    }
     for (const p of all) {
       expect(p.must_rules.length).toBeGreaterThanOrEqual(1);
       expect(p.must_not_rules.length).toBeGreaterThanOrEqual(1);
       expect(p.canonical_snippet.length).toBeGreaterThan(10);
       expect(p.intents.length).toBeGreaterThanOrEqual(1);
+      expect(p.official_spec_url).toMatch(/^https:\/\//);
+      expect(p.body).toContain("## Sources");
+      expect(p.body).toContain(p.official_spec_url);
     }
+    // No duplicate ids.
+    expect(new Set(all.map((p) => p.id)).size).toBe(all.length);
   });
 
-  it("llms.txt contains all 8 ids and a routing table", () => {
+  it("llms.txt contains every id and a routing table", () => {
     const txt = buildLlmsTxt(loadProtocols());
-    for (const id of IDS) expect(txt).toContain(`/api/protocols/${id}`);
+    for (const p of loadProtocols()) expect(txt).toContain(`/api/protocols/${p.id}`);
     expect(txt).toContain("rest-api");
   });
 });
 
 describe("HTTP API (via app.request)", () => {
-  it("GET /llms.txt contains all 8 ids", async () => {
+  it("GET /llms.txt contains every id", async () => {
     const res = await app.request("/llms.txt");
     expect(res.status).toBe(200);
     const txt = await res.text();
-    for (const id of IDS) expect(txt).toContain(id);
+    for (const p of loadProtocols()) expect(txt).toContain(p.id);
   });
 
-  it("GET /llms-full.txt contains all 8 protocols with rules and snippets", async () => {
+  it("GET /llms-full.txt contains all protocols with rules and snippets", async () => {
     const res = await app.request("/llms-full.txt");
     expect(res.status).toBe(200);
     const txt = await res.text();
-    for (const id of IDS) expect(txt).toContain(id);
+    for (const p of loadProtocols()) expect(txt).toContain(p.id);
     expect(txt).toContain("MUST NOT");
     expect(txt).toContain("open-protocols.shafq.dev");
   });
@@ -83,10 +93,11 @@ describe("HTTP API (via app.request)", () => {
     expect(home).toContain("Step 1: search");
   });
 
-  it("GET /api/protocols lists 8 and filters by intent/q/domain", async () => {
+  it("GET /api/protocols lists the full catalog and filters by intent/q/domain", async () => {
     const res = await app.request("/api/protocols");
     const body = (await res.json()) as { count: number };
-    expect(body.count).toBe(8);
+    expect(body.count).toBeGreaterThanOrEqual(80);
+    expect(body.count).toBe(loadProtocols().length);
     const byIntent = (await (await app.request("/api/protocols?intent=rest-api")).json()) as { protocols: { id: string }[] };
     expect(byIntent.protocols.map((p) => p.id)).toContain("openapi-3.1");
     const byQ = (await (await app.request("/api/protocols?q=auth")).json()) as { protocols: { id: string }[] };
@@ -103,6 +114,21 @@ describe("HTTP API (via app.request)", () => {
     expect(body.must_rules.join(" ")).toContain("RFC 9457");
     expect(body.canonical_snippet).toContain("Hono");
     expect((await app.request("/api/protocols/nope")).status).toBe(404);
+  });
+
+  it("GET /api/protocols/json and /html return contracts with official spec URLs", async () => {
+    for (const id of ["json", "html"]) {
+      const res = await app.request(`/api/protocols/${id}`);
+      expect(res.status).toBe(200);
+      const body = (await res.json()) as ReturnType<typeof contractFor>;
+      expect(body.id).toBe(id);
+      expect(body.official_spec_url).toMatch(/^https:\/\//);
+      expect(body.body).toContain("## Sources");
+    }
+    const json = (await (await app.request("/api/protocols/json")).json()) as ReturnType<typeof contractFor>;
+    expect(json.official_spec_url).toContain("rfc8259");
+    const html = (await (await app.request("/api/protocols/html")).json()) as ReturnType<typeof contractFor>;
+    expect(html.official_spec_url).toContain("whatwg.org");
   });
 
   it("GET / serves searchable HTML with all protocols", async () => {

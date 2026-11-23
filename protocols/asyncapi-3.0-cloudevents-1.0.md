@@ -55,3 +55,9 @@ export function makeEvent<T>(source: string, type: string, data: T): CloudEvent<
 
 // Publish only events declared in asyncapi.yaml, on a declared channel.
 ```
+
+## Sources / Citations
+
+- Official spec: https://www.asyncapi.com/docs/reference/specification/v3.0.0 and https://github.com/cloudevents/spec/blob/v1.0.2/cloudevents/spec.md
+- Maintainer / standards body: AsyncAPI Initiative (Linux Foundation) / CNCF
+- Version: 3.0.0 / 1.0

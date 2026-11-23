@@ -50,3 +50,9 @@ app.onError((err, c) =>
 
 export default app;
 ```
+
+## Sources / Citations
+
+- Official spec: https://spec.openapis.org/oas/v3.1.0
+- Maintainer / standards body: OpenAPI Initiative (Linux Foundation)
+- Version: 3.1.0

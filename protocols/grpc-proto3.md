@@ -57,3 +57,9 @@ export const greeterImpl = {
   sayHello: (req: { name: string }) => ({ message: `Hello, ${req.name}!` }),
 };
 ```
+
+## Sources / Citations
+
+- Official spec: https://protobuf.dev/programming-guides/proto3/ and https://grpc.io/docs/what-is-grpc/
+- Maintainer / standards body: Google / CNCF (gRPC)
+- Version: proto3

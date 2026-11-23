@@ -1,0 +1,1 @@
+{"$id":"https://open-protocol-gateway.local/schemas/uuid.json","$schema":"https://json-schema.org/draft/2020-12/schema","description":"A UUID string in the canonical 8-4-4-4-12 lowercase hexadecimal form defined by RFC 9562.","pattern":"^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$","title":"UUID (RFC 9562)","type":"string"}

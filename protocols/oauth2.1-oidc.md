@@ -48,3 +48,9 @@ const nonce = generators.nonce();
 //    Store tokens server-side; set only an httpOnly, Secure, SameSite session cookie.
 export { codeVerifier, codeChallenge, state, nonce };
 ```
+
+## Sources / Citations
+
+- Official spec: https://oauth.net/2.1/ and https://openid.net/specs/openid-connect-core-1_0.html
+- Maintainer / standards body: IETF / OpenID Foundation
+- Version: 2.1 / 1.0

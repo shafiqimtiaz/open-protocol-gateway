@@ -1,0 +1,25 @@
+# Open Protocol Gateway — Cloudflare Workers config.
+# Deploy with: npx wrangler deploy
+# (first run `npx wrangler login` once to connect your Cloudflare account.)
+# NOT deployed yet — waiting for Shafiq's go-ahead before any real deploy.
+
+name = "open-protocol-gateway"
+main = "src/worker.ts"
+compatibility_date = "2026-11-23"
+compatibility_flags = ["nodejs_compat"]
+
+# No workers.dev subdomain: this Worker is only served on the custom domain.
+workers_dev = false
+
+# Custom domain (route). The zone for shafq.dev must exist in the same
+# Cloudflare account; wrangler will attach this hostname on deploy.
+routes = [
+  { pattern = "open-protocols.shafq.dev", custom_domain = true },
+]
+
+[vars]
+# Canonical origin used in llms.txt links, JSON-LD, and MCP registration.
+CANONICAL_ORIGIN = "https://open-protocols.shafq.dev"
+
+[observability]
+enabled = true

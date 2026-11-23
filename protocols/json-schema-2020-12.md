@@ -55,3 +55,9 @@ export function parseUser(input: unknown) {
   return input; // now typed and validated
 }
 ```
+
+## Sources / Citations
+
+- Official spec: https://json-schema.org/draft/2020-12
+- Maintainer / standards body: JSON Schema Org (OpenJS Foundation)
+- Version: 2020-12

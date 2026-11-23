@@ -18,13 +18,29 @@ npm run dev
 
 Live site: https://open-protocols.shafq.dev — MCP server: https://open-protocols.shafq.dev/mcp
 
+## Deploy (Cloudflare Workers — ON HOLD)
+
+> **Cloudflare deploy is prepared but ON HOLD until after Dec 12 — do not deploy before then.** Shafiq's Cloudflare is paused until December 12th. No deploy, no DNS change, no billing change until he says go. Hosting is Cloudflare Workers. No Netlify.
+
+`wrangler.toml` is deploy-ready: Worker name `open-protocol-gateway`, entry `src/worker.ts` (same Hono app as the Node server), custom domain `open-protocols.shafq.dev`, `workers_dev = false`. MCP runs stateless on Workers (one fresh WebStandard transport per request, no in-memory session state), and the same code path serves `npm start` locally.
+
+When the hold lifts:
+
+```bash
+npx wrangler login   # once, to connect your Cloudflare account
+npx wrangler deploy --dry-run   # bundle + config check, no deploy
+npx wrangler deploy   # deploys to open-protocols.shafq.dev
+```
+
+Cost: fits the existing Cloudflare Workers Paid plan ($5/mo, renews Dec 12). Spend limits are $0.01 on Workers and Durable Objects, so usage pauses instead of accruing extra charges. The gateway is a small static-catalog app and should fit inside the included 10M requests / 30M CPU ms, so no extra cost is expected. Do not change any billing or limits.
+
 ## Endpoints
 
 | Route | What it is |
 | --- | --- |
 | `GET /` | Human UI: searchable directory grouped by domain, with status, version, constraints, canonical snippet, schema download. Has JSON-LD and a canonical link to https://open-protocols.shafq.dev/ |
 | `GET /llms.txt` | Agent master index: `intent -> protocol_id -> https://open-protocols.shafq.dev/api/protocols/{id}` routing table |
-| `GET /llms-full.txt` | Full Markdown dump of all 8 protocols: rules plus snippets. For smaller AI models that need the full text in one read |
+| `GET /llms-full.txt` | Full Markdown dump of all 88 protocols: rules plus snippets. For smaller AI models that need the full text in one read |
 | `GET /protocols/{id}.md` | Plain Markdown mirror of one protocol file, e.g. `/protocols/openapi-3.1.md` |
 | `GET /api/protocols` | All contracts; filter with `?intent=rest-api`, `?q=auth`, `?domain=apis` |
 | `GET /api/protocols/:id` | One contract (strict JSON) |
@@ -77,28 +93,15 @@ url = "https://open-protocols.shafq.dev/mcp"
 
 Then add `agent-rules/CLAUDE.md` (or `.cursorrules` / `system-prompt.md`) to your repo so the agent is forced to query the gateway first.
 
-## Protocols (seed catalog)
+## Protocols (full catalog: 88)
 
-OpenAPI 3.1, RFC 9457, AsyncAPI 3.0 + CloudEvents 1.0, MCP, OAuth 2.1 + OIDC, OpenTelemetry, JSON Schema 2020-12, gRPC / proto3. Each lives in `protocols/*.md` (YAML frontmatter validated with Zod at build time) with a local cached schema in `schemas/*.json`. Schemas are simplified but valid and used for offline ajv validation — no remote fetch at runtime. All 8 official spec URLs were cross-checked against the Awesome Open Standards list (see credit below) and match.
+The catalog covers all 86 standards from the Awesome Open Standards list, plus RFC 9457 and gRPC/proto3, plus core extras UTF-8 and the WHATWG URL standard. That is 88 protocol files covering 90 standards: the combined files `asyncapi-3.0-cloudevents-1.0` (AsyncAPI + CloudEvents) and `oauth2.1-oidc` (OAuth 2.1 + OpenID Connect) each cover two list entries.
 
-## Planned expansion (not yet seeded)
+Categories: Data Formats (JSON, HTML-adjacent data, CSV, GeoJSON, YAML, TOML, UUID, UTF-8, Unicode, XML), Documents/Fonts/Media (EPUB, PDF, SVG, PNG, AV1, Opus, FLAC), Web Platform (HTML, CSS, ECMAScript, WebAssembly, WebAuthn, WCAG, ActivityPub), Networking (HTTP, DNS, TCP, TLS, SSH, QUIC, WebSocket, URL, URI), Security/Identity (OAuth 2.1 + OIDC, JWT, SAML, ACME, OpenPGP, X.509, Verifiable Credentials), APIs/Messaging/Dev Tooling (OpenAPI 3.1, GraphQL, gRPC/proto3, AsyncAPI, CloudEvents, MQTT, JSON-RPC, LSP, CycloneDX, SPDX, SARIF, SemVer), Cloud/Containers (OCI Distribution/Image/Runtime), Databases (SQL, ODBC), Systems/Graphics/Compute (ONNX, OpenGL, Vulkan, OpenCL, OpenMP, POSIX), IoT/Industry (CoAP, HL7 FHIR, OPC UA, OCPP, Open Sound Control), Observability (OpenTelemetry), and AI/Agent Tooling (MCP).
 
-These are planned only. They are not in the catalog yet. Each was verified to exist as an open standard in the Awesome Open Standards list. Propose one via CONTRIBUTING.md.
+Each protocol lives in `protocols/*.md` (YAML frontmatter validated with Zod at build time) with a `## Sources / Citations` section naming the official spec URL, the maintaining standards body, and the version. A local cached schema in `schemas/*.json` exists only where a JSON Schema genuinely applies (21 schemas); other protocols validate against their official spec. Schemas are simplified but valid and used for offline ajv validation — no remote fetch at runtime. Official spec URLs were verified (HTTP 200, or confirmed live where the host blocks automated requests, e.g. iso.org and Khronos registry pages).
 
-| Standard | Official spec |
-| --- | --- |
-| GraphQL | https://spec.graphql.org |
-| JWT (RFC 7519) | https://www.rfc-editor.org/rfc/rfc7519 |
-| WebAuthn | https://www.w3.org/TR/webauthn/ |
-| JSON-RPC | https://www.jsonrpc.org/specification |
-| WebSocket (RFC 6455) | https://www.rfc-editor.org/rfc/rfc6455 |
-| TOML | https://toml.io |
-| YAML | https://yaml.org/spec/ |
-| JSON-LD | https://www.w3.org/TR/json-ld/ |
-| MQTT | https://docs.oasis-open.org/mqtt/mqtt/v5.0/mqtt-v5.0.html |
-| Semantic Versioning | https://semver.org |
-| CycloneDX | https://cyclonedx.org/specification/overview/ |
-| Language Server Protocol | https://microsoft.github.io/language-server-protocol/ |
+Known verification caveats: ISO pages (ISO 8601, SQL, PDF, Open Font Format) and Khronos registry pages (glTF, OpenCL, OpenGL, Vulkan) return 403 to automated HEAD requests but load fine in a browser; their URLs are the correct official pages.
 
 ## Contribute
 

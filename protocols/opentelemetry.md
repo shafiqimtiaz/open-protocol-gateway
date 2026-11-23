@@ -56,3 +56,9 @@ export async function handleRequest(method: string, route: string) {
   });
 }
 ```
+
+## Sources / Citations
+
+- Official spec: https://opentelemetry.io/docs/specs/otel/
+- Maintainer / standards body: CNCF
+- Version: 1.30.0

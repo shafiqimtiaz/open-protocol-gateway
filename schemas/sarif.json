@@ -1,0 +1,1 @@
+{"$id":"https://open-protocol-gateway.local/schemas/sarif.json","$schema":"https://json-schema.org/draft/2020-12/schema","additionalProperties":true,"properties":{"$schema":{"type":"string"},"runs":{"items":{"type":"object"},"minItems":1,"type":"array"},"version":{"type":"string"}},"required":["version","runs"],"title":"SARIF 2.1.0 (minimal)","type":"object"}

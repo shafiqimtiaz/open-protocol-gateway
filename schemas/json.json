@@ -1,0 +1,1 @@
+{"$id":"https://open-protocol-gateway.local/schemas/json.json","$schema":"https://json-schema.org/draft/2020-12/schema","description":"Any valid JSON value as defined by RFC 8259.","title":"JSON (RFC 8259)"}

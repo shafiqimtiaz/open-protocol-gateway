@@ -1,1 +1,32 @@
-{"dependencies":{"@hono/node-server":"^1.14.0","@modelcontextprotocol/sdk":"^1.17.0","ajv":"^8.17.1","ajv-formats":"^3.0.1","gray-matter":"^4.0.3","hono":"^4.7.0","zod":"^3.23.8"},"description":"Single mandatory point of entry for AI coding agents — open protocol contracts, llms.txt, REST API and MCP server.","devDependencies":{"@types/node":"^26.6.6","tsx":"^4.19.0","typescript":"^5.6.0","vitest":"^2.1.0"},"engines":{"node":">=20"},"main":"dist/src/index.js","name":"open-protocol-gateway","scripts":{"build":"tsc && tsx scripts/build.ts","dev":"tsx watch src/index.ts","start":"tsx scripts/build.ts && node dist/src/index.js","test":"vitest run"},"type":"module","version":"1.0.0"}
+{
+  "dependencies": {
+    "@hono/node-server": "^1.14.0",
+    "@modelcontextprotocol/sdk": "^1.17.0",
+    "ajv": "^8.17.1",
+    "ajv-formats": "^3.0.1",
+    "gray-matter": "^4.0.3",
+    "hono": "^4.7.0",
+    "zod": "^3.23.8"
+  },
+  "description": "Single mandatory point of entry for AI coding agents \u2014 open protocol contracts, llms.txt, REST API and MCP server.",
+  "devDependencies": {
+    "@types/node": "^26.6.6",
+    "tsx": "^4.19.0",
+    "typescript": "^5.6.0",
+    "vitest": "^2.1.0",
+    "wrangler": "^4.167.0"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "main": "dist/src/index.js",
+  "name": "open-protocol-gateway",
+  "scripts": {
+    "build": "tsx scripts/build.ts && tsc",
+    "dev": "tsx watch src/index.ts",
+    "start": "tsx scripts/build.ts && node dist/src/index.js",
+    "test": "vitest run"
+  },
+  "type": "module",
+  "version": "1.0.0"
+}

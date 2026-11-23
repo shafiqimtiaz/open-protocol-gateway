@@ -47,3 +47,9 @@ server.tool(
 // Serve over Streamable HTTP transport; negotiate protocolVersion in initialize.
 export default server;
 ```
+
+## Sources / Citations
+
+- Official spec: https://modelcontextprotocol.io/specification/2025-06-18
+- Maintainer / standards body: Agentic AI Foundation (Linux Foundation)
+- Version: 2025-06-18
