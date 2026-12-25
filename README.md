@@ -18,21 +18,15 @@ npm run dev
 
 Live site: https://open-protocols.shafq.dev — MCP server: https://open-protocols.shafq.dev/mcp
 
-## Deploy (Cloudflare Workers — ON HOLD)
-
-> **Cloudflare deploy is prepared but ON HOLD until after Dec 12 — do not deploy before then.** Shafiq's Cloudflare is paused until December 12th. No deploy, no DNS change, no billing change until he says go. Hosting is Cloudflare Workers. No Netlify.
+## Deploy (Cloudflare Workers)
 
 `wrangler.toml` is deploy-ready: Worker name `open-protocol-gateway`, entry `src/worker.ts` (same Hono app as the Node server), custom domain `open-protocols.shafq.dev`, `workers_dev = false`. MCP runs stateless on Workers (one fresh WebStandard transport per request, no in-memory session state), and the same code path serves `npm start` locally.
-
-When the hold lifts:
 
 ```bash
 npx wrangler login   # once, to connect your Cloudflare account
 npx wrangler deploy --dry-run   # bundle + config check, no deploy
 npx wrangler deploy   # deploys to open-protocols.shafq.dev
 ```
-
-Cost: fits the existing Cloudflare Workers Paid plan ($5/mo, renews Dec 12). Spend limits are $0.01 on Workers and Durable Objects, so usage pauses instead of accruing extra charges. The gateway is a small static-catalog app and should fit inside the included 10M requests / 30M CPU ms, so no extra cost is expected. Do not change any billing or limits.
 
 ## Endpoints
 
